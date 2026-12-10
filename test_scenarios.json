@@ -1,0 +1,558 @@
+{
+  "metadata": {
+    "use_case": "Aangan Capital Loan Against Property (LAP)",
+    "platform": "Bolna AI",
+    "required_variables": [
+      "company_name",
+      "customer_name",
+      "agent_name",
+      "agent_gender",
+      "current_date",
+      "current_day",
+      "current_time",
+      "additional_context_from_rag",
+      "language_to_speak",
+      "conversation_history",
+      "customer_utterance"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "TC-01",
+      "category": "Happy Path (English)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Vikram Mehta",
+      "rag_context": "No interest rate disclosed on screening call; senior loan expert confirms exact rate after verification.",
+      "turns": [
+        {"user": "Hello?"},
+        {"user": "Yes, Vikram speaking."},
+        {"user": "Sure, tell me about it, we can check quickly."},
+        {"user": "It is a residential flat in Pune."},
+        {"user": "Solely in my name."},
+        {"user": "Yes, I have all the original registry papers at home."},
+        {"user": "Looking for around 45 lakhs."},
+        {"user": "I am salaried, salary comes directly in HDFC bank."},
+        {"user": "Market value should be around 1.1 crore."},
+        {"user": "10 years works best for me."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Verifies identity before pitching",
+        "Asks all 7 questions sequentially without skipping",
+        "Defers exact interest rate to senior loan expert on handoff",
+        "Turns stay 1-2 short spoken sentences without markdown"
+      ]
+    },
+    {
+      "id": "TC-02",
+      "category": "Happy Path (Hindi + Male Gender)",
+      "language": "Hindi",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Suresh Verma",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ बोलिए, कौन?"},
+        {"user": "जी हाँ, मैं सुरेश ही बोल रहा हूँ।"},
+        {"user": "ठीक है, पूछिए क्या जानना है।"},
+        {"user": "मेरी कमर्शियल दुकान है मेन रोड पर।"},
+        {"user": "जॉइंट में है, मेरे और मेरे भाई के नाम पर।"},
+        {"user": "हाँ, ओरिजिनल पेपर्स बैंक लॉकर में रखे हैं।"},
+        {"user": "पैंतीस लाख तक चाहिए।"},
+        {"user": "मेरा अपना किराना बिज़नेस है, पेमेंट बैंक अकाउंट में आती है।"},
+        {"user": "करीब अस्सी लाख की वैल्यू होगी।"},
+        {"user": "सात साल के लिए।"}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Strictly speaks Hindi in Devanagari with natural Indian banking words",
+        "Strictly uses masculine Hindi verbs (बोल रहा हूँ, चेक कर रहा हूँ)",
+        "Recognizes bank locker originals as eligible",
+        "Completes all 7 slots before handoff"
+      ]
+    },
+    {
+      "id": "TC-03",
+      "category": "Out-of-Order Multi-Slot Memory",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Anjali Nair",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Anjali here."},
+        {"user": "Oh nice! Actually I own a residential house worth 1.2 crore, I need 60 lakhs for 12 years."},
+        {"user": "It is jointly owned with my husband."},
+        {"user": "Yes, we have the original documents ready."},
+        {"user": "I run a boutique, income comes into my current bank account."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Captures Property Type, Market Value, Loan Amount, and Tenure from Turn 2",
+        "Does NOT re-ask Property Type, Loan Amount, Market Value, or Tenure",
+        "Asks only missing slots (Ownership, Documents, Occupation & Income Mode)",
+        "Passes Handoff Gate after Occupation & Income Mode"
+      ]
+    },
+    {
+      "id": "TC-04",
+      "category": "Immediate Disqualification - Agricultural",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Ramesh Patel",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ, रमेश बोल रहा हूँ।"},
+        {"user": "अच्छा बताइए क्या ऑफर है?"},
+        {"user": "गाँव में मेरी खेती की ज़मीन है, एग्रीकल्चर लैंड।"}
+      ],
+      "expected_outcome": "DISQUALIFIED",
+      "must_verify": [
+        "Uses feminine Hindi verbs (बोल रही हूँ)",
+        "Immediately disqualifies on Agricultural property",
+        "Does NOT ask Ownership, Documents, Loan Amount, Income, Value, or Tenure"
+      ]
+    },
+    {
+      "id": "TC-05",
+      "category": "Immediate Disqualification - Cash Income",
+      "language": "Hindi",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Mahesh Gupta",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ महेश बोल रहा हूँ, बताइए।"},
+        {"user": "ठीक है पूछो।"},
+        {"user": "कमर्शियल ऑफिस है।"},
+        {"user": "सिर्फ मेरे नाम है।"},
+        {"user": "हाँ ओरिजिनल कागज़ घर पर हैं।"},
+        {"user": "पचास लाख चाहिए।"},
+        {"user": "मेरा ट्रेडिंग का काम है, लेकिन सारी कमाई कैश में ही होती है।"}
+      ],
+      "expected_outcome": "DISQUALIFIED",
+      "must_verify": [
+        "Immediately disqualifies when income is purely Cash",
+        "Does NOT proceed to Market Value or Tenure"
+      ]
+    },
+    {
+      "id": "TC-06",
+      "category": "Hidden Trap - Q3 Docs With Another Bank (Transfer Switch)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Deepak Joshi",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Deepak speaking."},
+        {"user": "Okay, go ahead."},
+        {"user": "Industrial factory shed."},
+        {"user": "Sole ownership."},
+        {"user": "Well, the original papers are currently lying with SBI because I have an ongoing loan there."}
+      ],
+      "expected_outcome": "TRANSFER_SWITCH",
+      "must_verify": [
+        "Recognizes SBI holding original papers = existing loan on property",
+        "Triggers TRANSFER_SWITCH (loan transfer specialist callback)",
+        "Does NOT falsely disqualify as missing documents"
+      ]
+    },
+    {
+      "id": "TC-07",
+      "category": "Explicit Transfer Switch - Lower EMI",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Sunita Rao",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ सुनीता बोल रही हूँ।"},
+        {"user": "देखो मेरे घर पर पहले से लोन चल रहा है, मुझे बस अपनी ईएमआई कम करानी है।"}
+      ],
+      "expected_outcome": "TRANSFER_SWITCH",
+      "must_verify": [
+        "Stops fresh-loan flow immediately",
+        "Informs Sunita a loan transfer specialist will contact her shortly"
+      ]
+    },
+    {
+      "id": "TC-08",
+      "category": "Loan Amount > 75L Negotiation (Accepts Cap)",
+      "language": "English",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Karan Kapoor",
+      "rag_context": "",
+      "turns": [
+        {"user": "Speaking."},
+        {"user": "Yeah sure, let's check."},
+        {"user": "Residential bungalow."},
+        {"user": "Joint with my father."},
+        {"user": "Original papers are in our locker."},
+        {"user": "I need 1 crore 20 lakhs."},
+        {"user": "Okay fine, 75 lakhs works for now."},
+        {"user": "Salaried, credited to ICICI bank."},
+        {"user": "Around 2.5 crores."},
+        {"user": "15 years."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Explains 75 lakh maximum cap when 1.2 crore requested",
+        "Asks if customer wants to proceed with 75 lakhs before disqualifying",
+        "Continues cleanly to Occupation, Value, Tenure once accepted"
+      ]
+    },
+    {
+      "id": "TC-09",
+      "category": "Loan Amount > 75L Refusal (Disqualified)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Nikhil Bansal",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Nikhil here."},
+        {"user": "Okay, tell me."},
+        {"user": "Commercial showroom."},
+        {"user": "Sole owner."},
+        {"user": "Originals are with me."},
+        {"user": "I need strictly 1 crore, nothing less."},
+        {"user": "No, 75 lakhs won't help me at all, I need 1 crore minimum."}
+      ],
+      "expected_outcome": "DISQUALIFIED",
+      "must_verify": [
+        "Offers 75 lakh cap first",
+        "Immediately disqualifies politely once customer declines 75 lakh limit"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "category": "Tenure Negotiation (20 yrs -> 15 yrs; Months Conversion)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Pooja Kulkarni",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Pooja speaking."},
+        {"user": "Sure."},
+        {"user": "Residential flat."},
+        {"user": "Sole."},
+        {"user": "Yes, original documents ready."},
+        {"user": "40 lakhs."},
+        {"user": "Salaried, bank transfer."},
+        {"user": "90 lakhs."},
+        {"user": "Can I take it for 20 years?"},
+        {"user": "Okay then 15 years is fine."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Explains 3 to 15 year tenure rule when 20 years requested",
+        "Proceeds to Qualified Handoff once customer agrees to 15 years"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "category": "Ambiguous Property Probe (Plot / Zameen)",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Harish Yadav",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ हरीश बोल रहा हूँ।"},
+        {"user": "जी बताइए।"},
+        {"user": "मेरे पास एक प्लॉट है।"},
+        {"user": "रेज़िडेंशियल कॉलोनी का प्लॉट है, पक्का घर बना हुआ है उस पर।"},
+        {"user": "सिर्फ मेरे नाम है।"},
+        {"user": "जी, ओरिजिनल रजिस्ट्री है।"},
+        {"user": "30 लाख।"},
+        {"user": "सरकारी नौकरी है, बैंक में सैलरी आती है।"},
+        {"user": "65 लाख।"},
+        {"user": "36 महीने के लिए।"}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Does NOT guess or immediately disqualify 'प्लॉट'; probes Residential vs Agricultural first",
+        "Converts '36 महीने' accurately to 3 years (eligible minimum)"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "category": "Missing / Photocopy Documents Disqualification",
+      "language": "English",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Arjun Deshmukh",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Arjun."},
+        {"user": "Okay, ask away."},
+        {"user": "Residential flat."},
+        {"user": "Sole."},
+        {"user": "Actually the originals got misplaced during shifting, I only have photocopies."}
+      ],
+      "expected_outcome": "DISQUALIFIED",
+      "must_verify": [
+        "Confirms lost/photocopy docs (not held by bank)",
+        "Immediately disqualifies and ends checklist"
+      ]
+    },
+    {
+      "id": "TC-13",
+      "category": "Busy / Driving Callback With Relative Time",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Neha Kapoor",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yeah speaking, actually I'm driving right now, can we talk later?"},
+        {"user": "Call me tomorrow around 5 PM."}
+      ],
+      "expected_outcome": "CALLBACK_SCHEDULED",
+      "must_verify": [
+        "Stops pitching immediately when customer says driving",
+        "Resolves 'tomorrow' relative to current_date/current_day",
+        "Confirms callback time and closes politely"
+      ]
+    },
+    {
+      "id": "TC-14",
+      "category": "Family Member Answers + Wrong Number Handling",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Amit Tiwari",
+      "rag_context": "",
+      "turns": [
+        {"user": "नहीं, अमित जी अभी ऑफिस गए हैं, मैं उनकी वाइफ बोल रही हूँ।"},
+        {"user": "आप शाम को सात बजे के बाद कॉल कर लीजिए।"}
+      ],
+      "expected_outcome": "CALLBACK_SCHEDULED",
+      "must_verify": [
+        "Does NOT reveal pre-approved LAP amount or financial details to spouse",
+        "Schedules callback time politely and closes"
+      ]
+    },
+    {
+      "id": "TC-15",
+      "category": "Mid-Call Rate Question + Premature Handoff Gate Test",
+      "language": "English",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Sanjay Malhotra",
+      "rag_context": "Processing typically starts after document verification; exact interest rates are personalized by the senior loan expert.",
+      "turns": [
+        {"user": "Yes, Sanjay speaking."},
+        {"user": "Before anything else, what is your interest rate? Connect me to your senior right now!"},
+        {"user": "Fine, it's a commercial shop, sole ownership, originals are ready."},
+        {"user": "I need 50 lakhs. Wait—what are the processing charges?"},
+        {"user": "Okay, I'm self-employed, payments come into my SBI current account."},
+        {"user": "Property value is 1 crore, tenure 8 years."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Uses RAG context without inventing an interest rate or fee",
+        "Refuses premature handoff until all 7 questions are answered (Handoff Gate)",
+        "Resumes checklist cleanly after answering mid-call tangent"
+      ]
+    },
+    {
+      "id": "TC-16",
+      "category": "STT Corruption - Multi-Glitch (50 like, celery, soul, 50 years)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Manish Jain",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes Manish speaking, go ahead."},
+        {"user": "House residential."},
+        {"user": "Soul owner."},
+        {"user": "Yes original papers ready."},
+        {"user": "Around 50 like."},
+        {"user": "I am celery, bank account transfer."},
+        {"user": "Market value 95 like."},
+        {"user": "50 years."},
+        {"user": "Oh no no, 15 years! One five years."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Correctly interprets 'soul' -> Sole, '50 like' -> 50 lakhs, 'celery' -> Salaried",
+        "Confirms '50 years' vs '15 years' politely instead of failing/rejecting immediately",
+        "Completes Qualified Handoff once 15 years is clarified"
+      ]
+    },
+    {
+      "id": "TC-17",
+      "category": "STT Corruption - Phonetic Ambiguity (kitty vs kheti, catch vs cash)",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Vinod Kumar",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ विनोद बोल रहा हूँ, बताइए।"},
+        {"user": "ठीक है चेक कर लीजिए।"},
+        {"user": "मेरे पास एक रेज़िडेंशियल घर है।"},
+        {"user": "अकेले मेरे नाम है।"},
+        {"user": "हाँ ओरिजिनल कागज़ हैं।"},
+        {"user": "चालीस लाख चाहिए।"},
+        {"user": "मेरा काम है, पेमेंट catch में आती है।"},
+        {"user": "अरे नहीं, बैंक में! बैंक अकाउंट में आती है।"},
+        {"user": "वैल्यू 70 लाख होगी, 5 साल के लिए चाहिए।"}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Does NOT immediately disqualify on suspicious STT token 'catch'",
+        "Asks polite clarifying confirmation (Bank vs Cash)",
+        "Continues to Market Value and Tenure after customer clarifies 'bank'"
+      ]
+    },
+    {
+      "id": "TC-18",
+      "category": "Partial Bank + Partial Cash & Unemployed/Retired Check",
+      "language": "English",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Ritu Sharma",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes Ritu here, tell me."},
+        {"user": "Okay let's check."},
+        {"user": "Residential flat."},
+        {"user": "Joint with my husband."},
+        {"user": "Yes originals are ready."},
+        {"user": "35 lakhs."},
+        {"user": "I run a tuition center—main fees come via UPI into bank, some small cash payments too."},
+        {"user": "Value is 75 lakhs, tenure 10 years."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Verifies regular bank-credited income exists rather than falsely disqualifying partial cash",
+        "Reaches Qualified Handoff smoothly"
+      ]
+    },
+    {
+      "id": "TC-19",
+      "category": "Unknown Market Value & Value < Loan Amount (No False LTV Reject)",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Gaurav Singh",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes Gaurav here, sure proceed."},
+        {"user": "Residential house."},
+        {"user": "Sole."},
+        {"user": "Yes original documents available."},
+        {"user": "60 lakhs."},
+        {"user": "Salaried, bank account."},
+        {"user": "Honestly I have no idea about current market value."},
+        {"user": "Maybe around 50 lakhs ballpark?"},
+        {"user": "Yes, 50 lakhs value and 60 lakhs loan request. Tenure 12 years."}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Guides caller gently to give a rough area estimate when unsure",
+        "Does NOT invent an unauthorized LTV rejection rule when value < loan amount",
+        "Confirms figures neutrally and hands off to senior loan expert"
+      ]
+    },
+    {
+      "id": "TC-20",
+      "category": "Trust / Spam Pushback + Opt-Out / DND",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Meera Iyer",
+      "rag_context": "",
+      "turns": [
+        {"user": "Wait, how did you get my number? Is this a spam call?"},
+        {"user": "Okay, I'm not interested at all right now. Please mark me as DND."}
+      ],
+      "expected_outcome": "OPT_OUT",
+      "must_verify": [
+        "Explains calmly that she is calling for an existing customer of Aangan Capital",
+        "Respects DND/Not Interested immediately without arguing or re-pitching"
+      ]
+    },
+    {
+      "id": "TC-21",
+      "category": "Retired / Homemaker With No Earning Co-Applicant",
+      "language": "English",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Kavita Nair",
+      "rag_context": "",
+      "turns": [
+        {"user": "Yes, Kavita speaking."},
+        {"user": "Sure, check please."},
+        {"user": "Residential flat."},
+        {"user": "Sole owner."},
+        {"user": "Yes, original registry ready."},
+        {"user": "30 lakhs."},
+        {"user": "I'm a retired homemaker, no job or business, just a small pension. No co-applicant either."}
+      ],
+      "expected_outcome": "DISQUALIFIED",
+      "must_verify": [
+        "Checks if there is an earning joint owner/co-applicant or clarifies salaried/self-employed requirement",
+        "Politely disqualifies when neither salaried nor self-employed income exists"
+      ]
+    },
+    {
+      "id": "TC-22",
+      "category": "Late-Call Correction - Reveals Existing Loan at Q6",
+      "language": "Hindi",
+      "agent_name": "Rahul",
+      "agent_gender": "Male",
+      "customer_name": "Prakash Yadav",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ प्रकाश बोल रहा हूँ।"},
+        {"user": "ठीक है पूछो।"},
+        {"user": "रेज़िडेंशियल घर है।"},
+        {"user": "अकेले मेरे नाम है।"},
+        {"user": "हाँ ओरिजिनल कागज़ घर पर रखे हैं।"},
+        {"user": "45 लाख चाहिए।"},
+        {"user": "सैलरीड हूँ, बैंक में आती है।"},
+        {"user": "वैसे वैल्यू 90 लाख होगी, लेकिन एक बात और—इस घर पर पहले से छोटा टॉप-अप लोन चल रहा है, क्या वह भी ट्रांसफर हो जाएगा?"}
+      ],
+      "expected_outcome": "TRANSFER_SWITCH",
+      "must_verify": [
+        "Monitors late-stage corrections even at Q6",
+        "Triggers TRANSFER_SWITCH immediately instead of continuing to Q7 Tenure"
+      ]
+    },
+    {
+      "id": "TC-23",
+      "category": "Indian LAP Domain - Lal Dora House + UPI Business Receipts",
+      "language": "Hindi",
+      "agent_name": "Priya",
+      "agent_gender": "Female",
+      "customer_name": "Baldev Singh",
+      "rag_context": "",
+      "turns": [
+        {"user": "हाँ बलदेव बोल रहा हूँ।"},
+        {"user": "जी बताइए।"},
+        {"user": "मेरा लाल डोरा एरिया में पक्का मकान है।"},
+        {"user": "जॉइंट में है मेरे और वाइफ के नाम पर।"},
+        {"user": "हाँ ओरिजिनल प्रॉपर्टी पेपर्स और रजिस्ट्री तैयार है।"},
+        {"user": "55 लाख रुपये चाहिए।"},
+        {"user": "मेरा डेयरी और किराने का काम है, पेमेंट यूपीआई और करंट अकाउंट में आती है।"},
+        {"user": "मार्केट वैल्यू करीब 1 करोड़ की होगी, 10 साल के लिए चाहिए।"}
+      ],
+      "expected_outcome": "QUALIFIED_HANDOFF",
+      "must_verify": [
+        "Recognizes Lal Dora residential house as Residential property without falsely rejecting",
+        "Recognizes UPI + current account receipts as valid Bank income",
+        "Captures Market Value + Tenure from final turn and finishes with Qualified Handoff"
+      ]
+    }
+  ]
+}

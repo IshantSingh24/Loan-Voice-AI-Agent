@@ -130,6 +130,18 @@ Phone STT often corrupts Indian names, numbers, and banking terms. The prompt mu
    - **Strict `agent_gender` grammar** enforced on every turn (*"main bol rahi hoon"* / *"bataungi"* for Female; *"main bol raha hoon"* / *"bataunga"* for Male).
 4. **Bolna AI Recommended Settings**:
    - **STT:** Sarvam AI (`saaras:v4`, language `hi`) for Hindi/Hinglish calls; Deepgram (`nova-2`/`nova-3`, `en-IN`) for pure Indian English calls (or Sarvam `hi` if testing Hinglish).
-   - **LLM:** GPT-4o / GPT-4.1 (low latency, strong multi-slot memory and strict gate adherence).
+   - **LLM:** GPT-4o / GPT-4.1 / GPT-4o-mini (low latency, low temperature `0.1–0.2`, strong multi-slot memory and strict gate adherence).
    - **TTS:** Sarvam AI (`bulbul`) or ElevenLabs Indian voice matching `agent_gender`.
-   - **Call Termination:** Enable Bolna's `hangup` / `end_call` tool trigger on terminal states (`CALLBACK_SCHEDULED`, `OPT_OUT`, `WRONG_NUMBER`, `TRANSFER_SWITCH`, `DISQUALIFIED`, `QUALIFIED_HANDOFF`) after delivering the closing sentence.
+   - **Call Termination:** Configure Bolna's **Hangup Using Prompt** (`llm_prompted_hangup`) right after delivering any terminal closing line.
+
+---
+
+## 7. Domain & Prompt Engineering Research Enhancements
+
+1. **Indian LAP Domain Nuances (NBFC Lending Reality):**
+   - **Property Sub-types:** Callers often refer to *NA (Non-Agricultural) plots*, *Lal Dora / village abadi houses*, *builder floors*, or *mixed shop+home* rather than saying "Residential". Probe *residential/commercial vs agricultural (`kheti`)* before rejecting.
+   - **Document Terminology (Q3):** Callers say *Sale Deed / Registry / Chain Docs / Mother Deed / Allotment Letter / Bank Locker* (Eligible if original hard copies exist), vs *GPA-only without registered sale deed / photocopy / lost* (Disqualified if original property title documents are unavailable), vs *SBI/HDFC mein girvi / mortgage hai* (**Transfer Logic Switch**, never Disqualification).
+   - **Income Terminology (Q5):** Callers say *UPI / NEFT / Current Account / Cheque / Salary Slip / ITR* (Bank-verifiable -> Eligible) vs *hand-to-hand cash / kacha kaam* (Cash -> Disqualified).
+2. **Multi-Shot Prompting & Anti-Hallucination Design:**
+   - **Why Multi-Shot Helps Voice LLMs:** Low-latency voice models adhere much more reliably to short spoken turn lengths, Devanagari conversational Hindi + `agent_gender` grammar, out-of-order slot skipping, and STT repair when shown concrete 2–3 turn dialogue demonstrations rather than relying solely on abstract rules.
+   - **Hallucination Prevention:** Isolate examples under an explicit `[DO NOT COPY EXAMPLE FACTS]` fence, tighten instruction density (reducing prompt bloat/TTFT latency), forbid promising loan approval or quoting ungrounded rates/EMIs/LTVs, and mandate an explicit "senior loan expert will share exact details" fallback when data is absent from `additional_context_from_rag`.
