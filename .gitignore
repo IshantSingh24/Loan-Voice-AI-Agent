@@ -1,0 +1,17 @@
+# Assignment PDF (kept local, excluded from git)
+prompt-engineer-voice-agent-design-aangan-capital-lap.pdf
+
+# Secrets & local environment
+.env
+.env.*
+*.key
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
