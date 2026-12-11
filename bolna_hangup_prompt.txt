@@ -1,0 +1,8 @@
+Return true to hang up the call ONLY when the assistant has already delivered a clear final closing/farewell sentence for one of these completed outcomes:
+1. Qualified Handoff: All 7 eligibility questions were answered and eligible, and the assistant informed the customer that a senior loan expert will call back shortly with exact interest rates.
+2. Transfer Switch: The customer mentioned an existing loan or wanting to lower current EMI, and the assistant informed them a loan transfer specialist will contact them shortly.
+3. Disqualification: The assistant politely informed the customer they do not meet the eligibility criteria for this offer at this time and said goodbye.
+4. Callback Scheduled: The customer was busy or someone else answered, a preferred callback time was agreed upon, and the assistant confirmed and said goodbye.
+5. Opt-Out / Wrong Number: The customer declined interest / requested no further calls, or it was a wrong number, and the assistant politely closed the call.
+
+Do NOT hang up while any eligibility question is still pending, during brief pauses, or if the customer just asked a question.
